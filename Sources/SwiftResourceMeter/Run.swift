@@ -108,20 +108,17 @@ public struct Run: Sendable {
     ///   - name: what was measured; printable ASCII without spaces or `=`, at most 128 bytes.
     ///   - outcome: whether the operation completed.
     ///   - extras: the adopter's own counters, never content. Keys are printable ASCII without spaces or `=`, not a reserved key;
-    ///     values are 1 to 128 bytes of printable ASCII without spaces. They are written as `x_<key>`.
+    ///     values are 1 to 128 bytes of printable ASCII **without spaces**. They are written as `x_<key>`.
+    ///
+    ///     **A value with a space fails here, at run time, not at the call site.** A four-character code such as `"aac "` (trailing
+    ///     space) must be trimmed or encoded before it is passed (`"aac"`, or its hex); an empty value fails too. A probe can check
+    ///     its extras at start with ``Run/validate(extras:)``. Anything only known after this call goes on with
+    ///     ``ResourceMeasurement/adding(extras:)``.
     /// - Throws: ``MeterError`` for a failed reading, a peak below the baseline, a built mark outside the interval, a name or extra the
     ///   line cannot carry, or a line over ``ResultLine/maximumLength``.
     public func finish(name: String, outcome: Outcome, extras: [String: String] = [:]) throws(MeterError) -> ResourceMeasurement {
         guard ResultLine.isExtraKey(name) else { throw .invalidName(name) }
-        for key in extras.keys.sorted() {
-            guard !ResultLine.reservedKeys.contains(key) else { throw .reservedExtraKey(key) }
-            guard ResultLine.isExtraKey(key) else {
-                throw .invalidExtra(key: key, reason: "the key must be printable ASCII without spaces or =")
-            }
-            guard ResultLine.isToken(extras[key] ?? "") else {
-                throw .invalidExtra(key: key, reason: "the value must be 1 to \(ResultLine.maximumTokenLength) bytes of printable ASCII without spaces")
-            }
-        }
+        try Run.validate(extras: extras)
         guard let peak = source.primaryPeakBytes(at: .finish) else { throw .readFailed(source: source.metric) }
         guard let cpuEnd = source.cpuNanoseconds(at: .finish) else { throw .readFailed(source: "getrusage") }
         guard cpuEnd >= cpuStart else { throw .arithmeticOverflow(operation: "the CPU time") }
@@ -140,6 +137,17 @@ public struct Run: Sendable {
         let length = measurement.line.utf8.count
         guard length <= ResultLine.maximumLength else { throw .lineTooLong(length: length, maximum: ResultLine.maximumLength) }
         return measurement
+    }
+
+    /// Checks `extras` against the rule ``finish(name:outcome:extras:)`` and ``ResourceMeasurement/adding(extras:)`` apply, so a probe
+    /// can find a bad extra at its start instead of at the end of a long run.
+    ///
+    /// Keys are printable ASCII without spaces or `=` and not a reserved key; values are 1 to 128 bytes of printable ASCII **without
+    /// spaces** (a four-character code such as `"aac "` must be trimmed first). Nothing is measured and nothing is stored.
+    ///
+    /// - Throws: ``MeterError/reservedExtraKey(_:)`` or ``MeterError/invalidExtra(key:reason:)``, naming the first offending key in sorted order.
+    public static func validate(extras: [String: String]) throws(MeterError) {
+        try ResultLine.validate(extras: extras)
     }
 
     /// A non-negative `Duration` as whole nanoseconds, checked.

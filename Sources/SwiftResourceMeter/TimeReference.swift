@@ -28,6 +28,33 @@ public struct TimeReference: Sendable, Equatable {
         self.afterNanoseconds = afterNanoseconds
     }
 
+    /// The extras key for the reference measured before the operation (written to the line as `x_ref_before_ns`).
+    static let beforeKey = "ref_before_ns"
+    /// The extras key for the reference measured after the operation (written to the line as `x_ref_after_ns`).
+    static let afterKey = "ref_after_ns"
+
+    /// The reference as extras, for ``ResourceMeasurement/adding(extras:)`` or ``Run/finish(name:outcome:extras:)``: the keys
+    /// `ref_before_ns` and `ref_after_ns`, each a decimal number of nanoseconds. On the result line they read `x_ref_before_ns=...`.
+    public var extras: [String: String] {
+        [Self.beforeKey: String(beforeNanoseconds), Self.afterKey: String(afterNanoseconds)]
+    }
+
+    /// Reads the reference a probe carried in a measurement's extras.
+    ///
+    /// Returns `nil`, never a partial or guessed value, when either key is absent or either value is not plain decimal digits that
+    /// fit a `UInt64` (a sign, a fraction, an exponent, a prefix or an overflow all fail). `nil` is "no usable reference":
+    /// ``Budget/evaluate(_:reference:)`` then reports the relative ceiling as not measured.
+    public init?(from measurement: ResourceMeasurement) {
+        guard let before = Self.decimal(measurement.extras[Self.beforeKey]),
+              let after = Self.decimal(measurement.extras[Self.afterKey]) else { return nil }
+        self.init(beforeNanoseconds: before, afterNanoseconds: after)
+    }
+
+    private static func decimal(_ text: String?) -> UInt64? {
+        guard let text, !text.isEmpty, text.utf8.allSatisfy({ (0x30...0x39).contains($0) }) else { return nil }
+        return UInt64(text)
+    }
+
     /// The larger of the two readings, in nanoseconds: the figure a relative ceiling is taken against.
     public var nanoseconds: UInt64 { max(beforeNanoseconds, afterNanoseconds) }
 

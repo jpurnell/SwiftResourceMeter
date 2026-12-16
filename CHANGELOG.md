@@ -13,6 +13,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   about 1 run in 4 (600 runs at 16 and 64 MiB).
 
 ### Added
+- `ResourceMeasurement.adding(extras:)`: add extras after `Run.finish` (same validation as `finish`, one shared validator; a key
+  already present throws the new `MeterError.duplicateExtraKey`; the line is re-checked against the maximum length).
+- `Run.validate(extras:)`: check extras at a probe's start; and the no-spaces rule for values is now documented on `finish`.
+- `TimeReference.extras`, `TimeReference.init?(from:)` and `ResourceMeasurement.timeReference`: the reference travels as
+  `x_ref_before_ns` / `x_ref_after_ns`, and reads back as `nil` when absent or malformed.
+- `Budget.evaluate(_:)` with no `reference:` uses each run's own embedded reference for relative ceilings: the run with the smallest
+  time relative to its own reference decides; a bound run without one makes the quantity not measured. An explicit `reference:`
+  behaves as before.
 - The package scaffold and its plan.
 - Phase A, the dependency-free product `SwiftResourceMeter`: `Meter` (Darwin `ru_maxrss` with a `phys_footprint_peak`
   cross-check; Linux `VmHWM` read with `fopen`/`fgets` with `ru_maxrss` x 1024 as the cross-check), CPU and wall time (the clock is

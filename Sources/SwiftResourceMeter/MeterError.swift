@@ -18,6 +18,8 @@ public enum MeterError: Error, Sendable, Equatable, CustomStringConvertible {
     case invalidExtra(key: String, reason: String)
     /// An extras key equals one of the line's reserved keys.
     case reservedExtraKey(String)
+    /// ``ResourceMeasurement/adding(extras:)`` was given a key the measurement already carries; an existing extra is never overwritten.
+    case duplicateExtraKey(String)
     /// The finished line would exceed ``ResultLine/maximumLength`` bytes.
     case lineTooLong(length: Int, maximum: Int)
     /// A self-test size outside the allowed range of whole mebibytes.
@@ -39,6 +41,7 @@ public enum MeterError: Error, Sendable, Equatable, CustomStringConvertible {
         case .invalidName(let name): return "the measurement name \"\(name)\" is empty, too long, or has a character the result line cannot carry"
         case .invalidExtra(let key, let reason): return "the extra \"\(key)\" cannot be written: \(reason)"
         case .reservedExtraKey(let key): return "the extra key \"\(key)\" is reserved by the result line"
+        case .duplicateExtraKey(let key): return "the extra \"\(key)\" is already on the measurement; an existing extra is not overwritten"
         case .lineTooLong(let length, let maximum): return "the result line would be \(length) bytes, over the maximum of \(maximum)"
         case .invalidMebibytes(let value, let minimum, let maximum):
             return "\(value) MiB is outside the self-test range of \(minimum) to \(maximum) MiB"

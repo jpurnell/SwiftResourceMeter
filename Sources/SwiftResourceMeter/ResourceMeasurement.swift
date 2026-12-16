@@ -144,6 +144,39 @@ public struct ResourceMeasurement: Sendable, Equatable, Codable {
         }
     }
 
+    /// A copy of this measurement with `extras` added, for a counter only known after ``Run/finish(name:outcome:extras:)``: the time
+    /// reference measured after the operation, or the result of checking the output.
+    ///
+    /// The extras are validated by the same rule as `finish` (see ``Run/validate(extras:)``): keys printable ASCII without spaces or
+    /// `=` and not reserved, values 1 to 128 bytes of printable ASCII **without spaces** (trim a code like `"aac "` first). A key the
+    /// measurement already carries is refused, never overwritten. The line must stay within ``ResultLine/maximumLength``.
+    ///
+    /// ```swift
+    /// let run = try Run.begin()
+    /// let measured = try run.finish(name: "merge", outcome: .ok)
+    /// let reference = TimeReference(beforeNanoseconds: 1, afterNanoseconds: 2)   // in a probe: from TimeReference.bracket
+    /// let complete = try measured.adding(extras: reference.extras)
+    /// ```
+    ///
+    /// - Throws: ``MeterError/reservedExtraKey(_:)``, ``MeterError/invalidExtra(key:reason:)``, ``MeterError/duplicateExtraKey(_:)`` or
+    ///   ``MeterError/lineTooLong(length:maximum:)``. On a throw nothing has changed: a measurement is a value.
+    public func adding(extras added: [String: String]) throws(MeterError) -> ResourceMeasurement {
+        try ResultLine.validate(extras: added)
+        for key in added.keys.sorted() where extras[key] != nil { throw .duplicateExtraKey(key) }
+        let merged = extras.merging(added) { existing, _ in existing }
+        let result = ResourceMeasurement(
+            name: name, configuration: configuration, os: os, architecture: architecture, metric: metric, baselineBytes: baselineBytes,
+            builtBytes: builtBytes, peakBytes: peakBytes, inheritedBytes: inheritedBytes, crossCheck: crossCheck,
+            cpuNanoseconds: cpuNanoseconds, wallNanoseconds: wallNanoseconds, outcome: outcome, extras: merged)
+        let length = result.line.utf8.count
+        guard length <= ResultLine.maximumLength else { throw .lineTooLong(length: length, maximum: ResultLine.maximumLength) }
+        return result
+    }
+
+    /// The time reference carried in the extras (`x_ref_before_ns`, `x_ref_after_ns`), or `nil` when it is absent or malformed.
+    /// See ``TimeReference/init(from:)``.
+    public var timeReference: TimeReference? { TimeReference(from: self) }
+
     /// The one result line (`meter=1 ...`), at most ``ResultLine/maximumLength`` bytes for any measurement a ``Run`` produces.
     ///
     /// `delta` and `run_delta` are derived from the stored peaks. If the stored numbers are impossible (a peak below its

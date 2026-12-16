@@ -121,6 +121,20 @@ public enum ResultLine {
         isToken(key) && !key.utf8.contains(UInt8(ascii: "="))
     }
 
+    /// The one rule for adopter extras, shared by ``Run/finish(name:outcome:extras:)``, ``Run/validate(extras:)`` and
+    /// ``ResourceMeasurement/adding(extras:)``: keys in sorted order, so the first failure is reproducible.
+    static func validate(extras: [String: String]) throws(MeterError) {
+        for key in extras.keys.sorted() {
+            guard !reservedKeys.contains(key) else { throw .reservedExtraKey(key) }
+            guard isExtraKey(key) else {
+                throw .invalidExtra(key: key, reason: "the key must be printable ASCII without spaces or =")
+            }
+            guard isToken(extras[key] ?? "") else {
+                throw .invalidExtra(key: key, reason: "the value must be 1 to \(maximumTokenLength) bytes of printable ASCII without spaces")
+            }
+        }
+    }
+
     // MARK: Reading
 
     /// Parses one result line.

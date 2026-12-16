@@ -11,6 +11,7 @@ declared resource budget. **It measures and compares. It does not regulate, attr
 It is:
 - a meter (`Run`: a baseline mark, an optional `built` mark, a finish) that reads the kernel's peak-memory high-water mark, CPU time and
   monotonic wall time;
+- extras added after `finish` (`ResourceMeasurement.adding(extras:)`), and a time reference that travels in the line and is read back per run;
 - a one-line result codec (`meter=1`, at most 4096 bytes) a probe prints and a test parses;
 - a `Budget` of absolute and relative ceilings, evaluated on the **minimum** of several runs, with exact integer headroom;
 - a `resource-budget.json` reader and validator (`BudgetInventory`, schemaVersion 1);

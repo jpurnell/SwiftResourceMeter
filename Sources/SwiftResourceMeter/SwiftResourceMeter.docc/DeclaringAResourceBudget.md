@@ -118,6 +118,25 @@ An absolute time is a claim about one machine on a quiet day, so no absolute tim
 (``RelativeCeiling``, `"ratio"` in the file) compares the operation with a ``TimeReference`` measured in the same process, so load
 and a slower machine move both.
 
+Every fresh run measures its own reference, so carry it in the line (``TimeReference/extras``, written as `x_ref_before_ns` and
+`x_ref_after_ns`) and call `evaluate(_:)` with no `reference:` argument. Each relative ceiling then uses each run's **own**
+reference, and, consistent with "the minimum decides", the run with the smallest time relative to its own reference decides:
+the finding reports that run's time as `minimum`, `ratio x` that run's reference as the limit, and every run's time in
+`runValues`. If any bound run carries no usable reference (``ResourceMeasurement/timeReference`` is `nil`), the quantity is
+`notMeasured` and the verdict does not pass; nothing is skipped. An explicit `reference:` argument still wins and is used for
+every run, as before.
+
+```swift
+// A probe: bracket the operation, finish, then add the reference.
+import SwiftResourceMeter
+
+let run = try Run.begin()
+let (_, reference) = TimeReference.bracket { /* the operation */ }
+let measured = try run.finish(name: "parse-8mib", outcome: .ok)
+let complete = try measured.adding(extras: reference.extras)   // a probe prints complete.line
+print(complete.timeReference == reference)
+```
+
 ## Topics
 
 ### The declaration

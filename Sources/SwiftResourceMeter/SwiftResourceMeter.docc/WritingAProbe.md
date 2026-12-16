@@ -30,6 +30,35 @@ func probe() throws {
   input included.
 - `extras` are your own counters (fuel, document name), written as `x_<key>`. They are sizes and counts, never content.
 
+**Extras values cannot contain spaces.** A key is printable ASCII without spaces or `=`; a value is 1 to 128 bytes of printable ASCII
+without spaces. The rule is applied when `finish` runs, so a value such as the four-character code `"aac "` (trailing space) fails at
+the end of a long run, not where it is written. Trim or encode it (`"aac"`, or hex) and, if the value is not a literal, check
+at the start with ``Run/validate(extras:)``: it applies the same rule and measures nothing.
+
+### Finish, then add what was measured after
+
+``Run/finish(name:outcome:extras:)`` fixes the peak, the outcome and the extras together. For anything measured after it (the time
+reference, a check of the output) call ``ResourceMeasurement/adding(extras:)``, which returns a validated copy and refuses a key
+already present:
+
+```swift
+import SwiftResourceMeter
+
+func probeWithReference() throws {
+    var run = try Run.begin()
+    let (_, bracket) = TimeReference.bracket { /* the operation */ }   // the reference before and after the operation
+    let measured = try run.finish(name: "op", outcome: .ok)
+    let complete = try measured.adding(extras: bracket.extras)          // x_ref_before_ns, x_ref_after_ns
+    print(complete.line)
+}
+```
+
+A budget evaluated with no `reference:` then reads each run's own reference back (``ResourceMeasurement/timeReference``). See
+<doc:DeclaringAResourceBudget>.
+
+**`markBuilt` marks memory only.** The CPU and wall time cover the whole run, from `begin` to `finish`, the input generator
+included. A relative CPU or wall ceiling is therefore a bound on the whole job, not on the operation alone.
+
 A probe prints exactly one `meter=1` line, exits 0 on success, and exits 2 for a usage error. The runner treats anything else as a
 failure: a non-zero status, no line, two lines, or a line over 4096 bytes is a failing test, never a skip.
 
