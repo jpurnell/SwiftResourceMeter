@@ -9,7 +9,7 @@ at rest, and how it is measured. This package makes that declaration a test that
 limit, throttle or kill a process, and it does no profiling, attribution or history.
 
 A probe takes a baseline with ``Run/begin(clock:)``, optionally marks that its input exists with ``Run/markBuilt()``, and ends
-with ``Run/finish(name:outcome:extras:)``, which returns a ``SwiftResourceMeter/Measurement``. Its ``SwiftResourceMeter/Measurement/line`` is the one `meter=1` line
+with ``Run/finish(name:outcome:extras:)``, which returns a ``ResourceMeasurement``. Its ``ResourceMeasurement/line`` is the one `meter=1` line
 the probe prints; ``ResultLine/parse(_:)`` reads it back. A ``Budget`` compares the **minimum** over several runs with its
 ceilings and returns a ``Verdict`` that carries every number.
 
@@ -24,7 +24,7 @@ load and a slower machine move both.
 
 ### Measuring
 - ``Run``
-- ``SwiftResourceMeter/Measurement``
+- ``ResourceMeasurement``
 - ``Quantity``
 - ``Outcome``
 - ``BuildConfiguration``

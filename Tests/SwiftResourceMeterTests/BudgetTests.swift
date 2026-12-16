@@ -6,7 +6,7 @@ extension AllTests {
     @Suite("Budget evaluation")
     struct BudgetTests {
         /// Five runs whose `delta` values are exactly `deltas` (baseline 1000, so peak = 1000 + delta).
-        static func runs(_ deltas: [UInt64], configuration: BuildConfiguration = .release) -> [Measurement] {
+        static func runs(_ deltas: [UInt64], configuration: BuildConfiguration = .release) -> [ResourceMeasurement] {
             deltas.map { Fixtures.run(configuration: configuration, baseline: 1_000, peak: 1_000 + $0) }
         }
 
@@ -93,12 +93,13 @@ extension AllTests {
             #expect(verdict.findings.first?.status == .exceeded(by: 50))
         }
 
-        @Test("With no ceiling for the runs' configuration nothing is asserted: no findings, and the verdict says so")
+        @Test("With no ceiling for the runs' configuration nothing is asserted, and that is a failed verdict, never a pass")
         func nothingApplicable() {
             let verdict = Self.budget(limit: 1, configuration: .debug).evaluate(Self.runs([500]))
             #expect(verdict.findings.isEmpty)
-            #expect(verdict.passed)
-            #expect(verdict.description.contains("no ceiling applies"))
+            #expect(!verdict.passed)
+            #expect(verdict.description.contains("NOT ASSERTED"))
+            #expect(verdict.description.contains("FAILED"))
         }
 
         // MARK: Never a pass without a number

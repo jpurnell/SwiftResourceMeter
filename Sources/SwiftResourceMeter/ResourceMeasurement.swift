@@ -49,9 +49,9 @@ public struct CrossCheck: Sendable, Equatable, Codable {
 
 /// One run's result: peak memory, CPU time and wall time, with the labels that say how they were read.
 ///
-/// A `Measurement` is a plain value. ``line`` writes it as the one result line a probe prints, and ``ResultLine/parse(_:)``
+/// A `ResourceMeasurement` is a plain value. ``line`` writes it as the one result line a probe prints, and ``ResultLine/parse(_:)``
 /// reads it back. It carries sizes and counts only, never content.
-public struct Measurement: Sendable, Equatable, Codable {
+public struct ResourceMeasurement: Sendable, Equatable, Codable {
     /// The probe's name for what was measured.
     public let name: String
     /// The configuration this measurement was taken under.

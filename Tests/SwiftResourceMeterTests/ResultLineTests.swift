@@ -54,7 +54,7 @@ extension AllTests {
                 #expect(line.utf8.count <= ResultLine.maximumLength, "case \(index)")
                 #expect(try ResultLine.parse(line) == measurement, "case \(index): \(line)")
                 let data = try JSONEncoder().encode(measurement)
-                #expect(try JSONDecoder().decode(Measurement.self, from: data) == measurement, "case \(index)")
+                #expect(try JSONDecoder().decode(ResourceMeasurement.self, from: data) == measurement, "case \(index)")
             }
         }
 
@@ -179,7 +179,7 @@ extension AllTests {
         }
     }
 
-    @Suite("Measurement arithmetic")
+    @Suite("ResourceMeasurement arithmetic")
     struct MeasurementTests {
         @Test("delta and runDelta are the checked differences, in integers")
         func differences() throws {

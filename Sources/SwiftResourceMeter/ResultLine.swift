@@ -85,7 +85,7 @@ public enum ResultLine {
 
     // MARK: Writing
 
-    static func format(_ measurement: Measurement) -> String {
+    static func format(_ measurement: ResourceMeasurement) -> String {
         var fields = [
             "meter=\(version)", "name=\(measurement.name)", "config=\(measurement.configuration.rawValue)",
             "os=\(measurement.os)", "arch=\(measurement.architecture)", "metric=\(measurement.metric)", "unit=bytes",
@@ -130,7 +130,7 @@ public enum ResultLine {
     /// - Throws: ``ResultLineError`` for any line that is not a well-formed, consistent `meter=1` line. The numbers are
     ///   checked: a peak below its baseline, a `delta` or `run_delta` that disagrees with the peaks, and a built mark
     ///   outside `[baseline, peak]` are all errors.
-    public static func parse(_ line: String) throws(ResultLineError) -> Measurement {
+    public static func parse(_ line: String) throws(ResultLineError) -> ResourceMeasurement {
         try checkBytes(line)
         let fields = try splitFields(line)
         guard let first = fields.first, first.key == "meter" else { throw .missingVersion }
@@ -192,7 +192,7 @@ public enum ResultLine {
                 metric: try text("xcheck_metric"), baselineBytes: try number("xcheck_baseline"), peakBytes: try number("xcheck_peak"))
         }
 
-        return Measurement(
+        return ResourceMeasurement(
             name: try text("name"), configuration: configuration, os: try text("os"), architecture: try text("arch"),
             metric: try text("metric"), baselineBytes: baseline, builtBytes: built, peakBytes: peak, inheritedBytes: inherited,
             crossCheck: cross, cpuNanoseconds: cpu, wallNanoseconds: wall, outcome: outcome, extras: extras)

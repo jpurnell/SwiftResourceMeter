@@ -33,8 +33,8 @@ enum Fixtures {
     /// A valid measurement with a built mark, a cross-check and one extra, with every number distinct.
     static let sample = sample(extras: ["fuel": "77"])
 
-    static func sample(extras: [String: String]) -> Measurement {
-        Measurement(
+    static func sample(extras: [String: String]) -> ResourceMeasurement {
+        ResourceMeasurement(
             name: "sample", configuration: .release, os: "linux", architecture: "x86_64", metric: "VmHWM",
             baselineBytes: 1_000, builtBytes: 5_000, peakBytes: 9_000, inheritedBytes: 70,
             crossCheck: CrossCheck(metric: "ru_maxrss", baselineBytes: 1_100, peakBytes: 9_100),
@@ -45,8 +45,8 @@ enum Fixtures {
     static func run(
         configuration: BuildConfiguration = .release, baseline: UInt64 = 1_000, built: UInt64? = nil, peak: UInt64,
         cpu: UInt64 = 1, wall: UInt64 = 1, outcome: Outcome = .ok
-    ) -> Measurement {
-        Measurement(
+    ) -> ResourceMeasurement {
+        ResourceMeasurement(
             name: "b", configuration: configuration, os: "macos", architecture: "arm64", metric: "ru_maxrss",
             baselineBytes: baseline, builtBytes: built, peakBytes: peak, inheritedBytes: 0, crossCheck: nil,
             cpuNanoseconds: cpu, wallNanoseconds: wall, outcome: outcome, extras: [:])
@@ -61,7 +61,7 @@ enum Fixtures {
     }
 
     /// A random valid measurement: baseline <= built <= peak, optional built and cross-check, up to three extras.
-    static func randomMeasurement(_ generator: inout SeededGenerator) -> Measurement {
+    static func randomMeasurement(_ generator: inout SeededGenerator) -> ResourceMeasurement {
         let baseline = UInt64.random(in: 0...(1 << 40), using: &generator)
         let built: UInt64? = Bool.random(using: &generator) ? baseline + UInt64.random(in: 0...(1 << 30), using: &generator) : nil
         let peak = (built ?? baseline) + UInt64.random(in: 0...(1 << 30), using: &generator)
@@ -77,7 +77,7 @@ enum Fixtures {
             guard !ResultLine.reservedKeys.contains(key) else { continue }
             extras[key] = token(&generator, from: tokenAlphabet + ["="], maximum: 24)
         }
-        return Measurement(
+        return ResourceMeasurement(
             name: token(&generator, from: tokenAlphabet, maximum: 40),
             configuration: Bool.random(using: &generator) ? .debug : .release,
             os: token(&generator, from: tokenAlphabet, maximum: 10),
@@ -90,7 +90,3 @@ enum Fixtures {
             outcome: Bool.random(using: &generator) ? .ok : .failure, extras: extras)
     }
 }
-
-/// Foundation also declares a generic `Measurement`. A test file that imports both must say which it means; the module's
-/// own declaration wins over an imported one, so this alias makes every test file unambiguous.
-typealias Measurement = SwiftResourceMeter.Measurement

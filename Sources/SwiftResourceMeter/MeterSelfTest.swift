@@ -19,11 +19,11 @@ public enum MeterSelfTest {
     ///
     /// - Parameter mebibytes: a whole number from 1 to 4096.
     /// - Throws: ``MeterError/invalidMebibytes(_:minimum:maximum:)`` or any error a ``Run`` raises.
-    public static func allocate(mebibytes: Int) throws(MeterError) -> Measurement {
+    public static func allocate(mebibytes: Int) throws(MeterError) -> ResourceMeasurement {
         try allocate(mebibytes: mebibytes, clock: ContinuousClock(), source: LiveReadings())
     }
 
-    static func allocate<C: Clock & Sendable>(mebibytes: Int, clock: C, source: any ReadingSource) throws(MeterError) -> Measurement
+    static func allocate<C: Clock & Sendable>(mebibytes: Int, clock: C, source: any ReadingSource) throws(MeterError) -> ResourceMeasurement
     where C.Duration == Duration, C.Instant: Sendable {
         try requireInRange(mebibytes)
         let run = try Run.begin(clock: clock, source: source)
@@ -43,7 +43,7 @@ public enum MeterSelfTest {
     /// - Throws: ``MeterError/selfTestOutOfBand(observed:minimum:maximum:)`` if the delta is outside the band, which means
     ///   the meter is not reading correctly; ``MeterError/invalidTolerance(_:)`` or ``MeterError/invalidMebibytes(_:minimum:maximum:)``
     ///   for unusable arguments.
-    public static func verify(_ measurement: Measurement, mebibytes: Int, tolerance: Double = 0.05) throws(MeterError) {
+    public static func verify(_ measurement: ResourceMeasurement, mebibytes: Int, tolerance: Double = 0.05) throws(MeterError) {
         try requireInRange(mebibytes)
         guard tolerance.isFinite, tolerance >= 0, tolerance <= 1 else { throw .invalidTolerance(tolerance) }
         let minimum = UInt64(mebibytes * bytesPerMebibyte)

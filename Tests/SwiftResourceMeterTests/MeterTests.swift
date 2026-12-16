@@ -138,7 +138,7 @@ extension AllTests {
             var marked = try Self.run(FakeReadings())
             try marked.markBuilt()
             let measurement = try marked.finish(name: "t", outcome: .ok)
-            #expect(measurement == Measurement(
+            #expect(measurement == ResourceMeasurement(
                 name: "t", configuration: .current, os: Platform.os, architecture: Platform.architecture, metric: "ru_maxrss",
                 baselineBytes: 5_603_328, builtBytes: 6_000_000, peakBytes: 49_004_544, inheritedBytes: 0,
                 crossCheck: CrossCheck(metric: "phys_footprint_peak", baselineBytes: 1_671_576, peakBytes: 44_810_696),
@@ -298,7 +298,7 @@ extension AllTests {
     @Suite("Self-test band")
     struct SelfTestBandTests {
         /// A measurement whose delta is exactly `delta`.
-        static func measured(delta: UInt64) -> Measurement { Fixtures.run(baseline: 5_000_000, peak: 5_000_000 + delta) }
+        static func measured(delta: UInt64) -> ResourceMeasurement { Fixtures.run(baseline: 5_000_000, peak: 5_000_000 + delta) }
 
         @Test("The band is [N MiB, N MiB + 5%]: the proposal's observed 67,141,632 for 64 MiB is inside it, and the edges are exact")
         func band() throws {

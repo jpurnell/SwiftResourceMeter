@@ -109,7 +109,7 @@ public struct Run: Sendable {
     ///     values are 1 to 128 bytes of printable ASCII without spaces. They are written as `x_<key>`.
     /// - Throws: ``MeterError`` for a failed reading, a peak below the baseline, a built mark outside the interval, a name or extra the
     ///   line cannot carry, or a line over ``ResultLine/maximumLength``.
-    public func finish(name: String, outcome: Outcome, extras: [String: String] = [:]) throws(MeterError) -> Measurement {
+    public func finish(name: String, outcome: Outcome, extras: [String: String] = [:]) throws(MeterError) -> ResourceMeasurement {
         guard ResultLine.isExtraKey(name) else { throw .invalidName(name) }
         for key in extras.keys.sorted() {
             guard !ResultLine.reservedKeys.contains(key) else { throw .reservedExtraKey(key) }
@@ -129,7 +129,7 @@ public struct Run: Sendable {
         if let metric = source.crossCheckMetric, let start = crossBaseline, let end = source.crossCheckBytes(at: .finish) {
             cross = CrossCheck(metric: metric, baselineBytes: start, peakBytes: end)
         }
-        let measurement = Measurement(
+        let measurement = ResourceMeasurement(
             name: name, configuration: .current, os: Platform.os, architecture: Platform.architecture, metric: source.metric,
             baselineBytes: baselineBytes, builtBytes: builtBytes, peakBytes: peak, inheritedBytes: inheritedBytes, crossCheck: cross,
             cpuNanoseconds: cpuEnd - cpuStart, wallNanoseconds: wall, outcome: outcome, extras: extras)

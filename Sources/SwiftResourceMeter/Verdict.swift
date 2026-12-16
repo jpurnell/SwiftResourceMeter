@@ -55,12 +55,12 @@ public struct Finding: Sendable, Equatable, CustomStringConvertible {
 
 /// The result of comparing runs with a ``Budget``.
 ///
-/// `passed` is true only if there is no problem, nothing was left unmeasured, and every finding is within its limit. A
+/// `passed` is true only if at least one ceiling was asserted, there is no problem, nothing was left unmeasured, and every finding is within its limit. A budget with no ceiling for the runs' configuration asserts nothing, and a verdict that asserted nothing has not passed (declare a debug sanity bound, or a ceiling for each configuration that runs). A
 /// quantity that could not be measured is listed in ``notMeasured``: it is reported, never counted as a pass.
 public struct Verdict: Sendable, Equatable, CustomStringConvertible {
     /// The budget's id.
     public let budgetID: String
-    /// Whether every ceiling that binds the runs holds, with nothing unmeasured and no problem.
+    /// Whether at least one ceiling was asserted and every ceiling that binds the runs holds, with nothing unmeasured and no problem.
     public let passed: Bool
     /// One finding per ceiling that binds the runs: limit, minimum observed, headroom, each run's value.
     public let findings: [Finding]
@@ -75,7 +75,7 @@ public struct Verdict: Sendable, Equatable, CustomStringConvertible {
         self.findings = findings
         self.notMeasured = notMeasured
         self.problems = problems
-        self.passed = problems.isEmpty && notMeasured.isEmpty && findings.allSatisfy(\.isWithin)
+        self.passed = problems.isEmpty && notMeasured.isEmpty && !findings.isEmpty && findings.allSatisfy(\.isWithin)
     }
 
     /// The whole verdict, one line per finding, problem and unmeasured quantity, every number included.
@@ -85,7 +85,7 @@ public struct Verdict: Sendable, Equatable, CustomStringConvertible {
         lines += problems.map { "  PROBLEM: \($0)" }
         lines += notMeasured.map { "  NOT MEASURED: \($0.rawValue) (\($0.unit)); not counted as a pass" }
         if findings.isEmpty && problems.isEmpty && notMeasured.isEmpty {
-            lines.append("  no ceiling applies to these runs' configuration, so nothing was asserted")
+            lines.append("  NOT ASSERTED: no ceiling applies to these runs' configuration, so nothing was checked; not counted as a pass")
         }
         return lines.joined(separator: "\n")
     }

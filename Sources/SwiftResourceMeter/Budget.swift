@@ -69,7 +69,7 @@ public struct Budget: Sendable, Equatable, Codable {
     ///   - runs: the measurements of fresh runs of the operation.
     ///   - reference: the time reference measured around the operation; needed only by relative ceilings.
     /// - Returns: the verdict, with a finding per applicable ceiling.
-    public func evaluate(_ runs: [Measurement], reference: TimeReference? = nil) -> Verdict {
+    public func evaluate(_ runs: [ResourceMeasurement], reference: TimeReference? = nil) -> Verdict {
         var problems: [String] = []
         if runs.isEmpty { problems.append("no runs were measured") }
         for (index, run) in runs.enumerated() where run.outcome == .failure {
@@ -111,13 +111,13 @@ public struct Budget: Sendable, Equatable, Codable {
     }
 
     /// The runs a ceiling for `configuration` binds, with their positions: right configuration, outcome ok.
-    private func bind(_ runs: [Measurement], to configuration: BuildConfiguration) -> [(index: Int, run: Measurement)] {
+    private func bind(_ runs: [ResourceMeasurement], to configuration: BuildConfiguration) -> [(index: Int, run: ResourceMeasurement)] {
         runs.enumerated().filter { $0.element.configuration == configuration && $0.element.outcome == .ok }
             .map { (index: $0.offset, run: $0.element) }
     }
 
     /// Every bound run's value of `quantity`, or `nil` if the quantity is not measured (no built mark for `runDelta`).
-    private func observe(_ quantity: Quantity, in bound: [(index: Int, run: Measurement)]) -> Observation? {
+    private func observe(_ quantity: Quantity, in bound: [(index: Int, run: ResourceMeasurement)]) -> Observation? {
         var values: [UInt64] = []
         var reasons: [String] = []
         for (index, run) in bound {
@@ -154,7 +154,7 @@ public struct Budget: Sendable, Equatable, Codable {
         }
     }
 
-    private func relativeFinding(_ ceiling: RelativeCeiling, bound: [(index: Int, run: Measurement)], reference: TimeReference) -> Finding {
+    private func relativeFinding(_ ceiling: RelativeCeiling, bound: [(index: Int, run: ResourceMeasurement)], reference: TimeReference) -> Finding {
         func invalid(_ reason: String) -> Finding {
             Finding(
                 quantity: ceiling.quantity, configuration: ceiling.configuration, limit: nil, minimum: nil, runValues: [],

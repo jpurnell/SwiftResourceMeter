@@ -34,8 +34,8 @@ Swift 6.2 tools version, Swift 6 language mode. The only dependency is `swift-do
 `swift-process-kernel` to the runner product; SwiftPM resolves every dependency of a manifest for a consumer of either product, so that
 note will move here when the runner lands.
 
-Note: Foundation declares its own generic `Measurement`. A file that imports both Foundation and this package writes
-`SwiftResourceMeter.Measurement` (or a file-level typealias).
+Note: Foundation declares its own generic `ResourceMeasurement`. A file that imports both Foundation and this package writes
+`SwiftResourceMeter.ResourceMeasurement` (or a file-level typealias).
 
 ## Using it
 
