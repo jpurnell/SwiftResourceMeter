@@ -1,5 +1,5 @@
 // swift-tools-version: 6.2
-// legibility:description: Declared resource budgets as tested contracts: measure one operation's peak memory in a fresh process, on macOS and Linux, and assert it against a budget.
+// legibility:description: Measure one operation's peak memory (and time) in a fresh process, the same way on macOS and Linux, and compare it with a declared resource budget. It reports; it does not regulate.
 //
 // 6.2, not the local toolchain's default: a tools-version above a consumer's compiler is a
 // resolution failure on the machine that matters.
@@ -7,7 +7,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "SwiftResourceBudget",
+    name: "SwiftResourceMeter",
     platforms: [
         .macOS(.v14),
         .iOS(.v17),
@@ -15,8 +15,8 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "SwiftResourceBudget",
-            targets: ["SwiftResourceBudget"]
+            name: "SwiftResourceMeter",
+            targets: ["SwiftResourceMeter"]
         ),
     ],
     dependencies: [
@@ -24,14 +24,14 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "SwiftResourceBudget",
+            name: "SwiftResourceMeter",
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
             ]
         ),
         .testTarget(
-            name: "SwiftResourceBudgetTests",
-            dependencies: ["SwiftResourceBudget"],
+            name: "SwiftResourceMeterTests",
+            dependencies: ["SwiftResourceMeter"],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
             ]

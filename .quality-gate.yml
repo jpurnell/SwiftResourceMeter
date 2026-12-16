@@ -28,12 +28,12 @@ disclosure:
 
 consistency:
   corpusPath: "../org-judgement-corpus"
-  projectID: SwiftResourceBudget
+  projectID: SwiftResourceMeter
   consistencyThreshold: 0.7
   defaultRiskTier: 2
 
 ijs:
-  projectID: "SwiftResourceBudget"
+  projectID: "SwiftResourceMeter"
   corpusPath: "../org-judgement-corpus"
   defaultRiskTier: 2
   decisionOwner: "jpurnell"

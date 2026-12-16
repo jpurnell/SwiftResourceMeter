@@ -1,5 +1,5 @@
 import Testing
-@testable import SwiftResourceBudget
+@testable import SwiftResourceMeter
 
 @Suite("Scaffold")
 struct PlaceholderTests {

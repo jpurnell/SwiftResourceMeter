@@ -1,4 +1,4 @@
-# SwiftResourceBudget — Development Guidelines
+# SwiftResourceMeter — Development Guidelines
 
 This project follows the Design-First TDD workflow defined in `development-guidelines/`.
 
@@ -61,6 +61,6 @@ Run `quality-gate` before every commit. All checks must pass.
 ## Companion repository
 
 The reasoning — master plan, proposals, checklists, summaries — lives in a separate **private**
-repository, `SwiftResourceBudget-project`, cloned as a sibling of this one. `project/` here is a symlink to it and is
+repository, `SwiftResourceMeter-project`, cloned as a sibling of this one. `project/` here is a symlink to it and is
 git-ignored, so nothing in it can be committed to this repository by accident. See
 `development-guidelines/rules/project_companion_repo.md`.

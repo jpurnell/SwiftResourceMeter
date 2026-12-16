@@ -1,10 +1,10 @@
-# SwiftResourceBudget
+# SwiftResourceMeter
 
-Declared resource budgets as tested contracts: measure one operation's peak memory in a fresh process, on macOS and Linux, and
-assert it against a budget.
+Measure one operation's peak memory (and time) in a fresh process, the same way on macOS and Linux, and compare it with a
+declared resource budget. It reports; it does not regulate.
 
 **Status: scaffolded and planned. Nothing is built.** The plan is `project/master_plan.md` in the private companion repository,
-`SwiftResourceBudget-project`. It is deliberately provisional: the first instance of the idea is being built inside another
+`SwiftResourceMeter-project`. It is deliberately provisional: the first instance of the idea is being built inside another
 package, and this one is designed from what that teaches.
 
 ## Requirements

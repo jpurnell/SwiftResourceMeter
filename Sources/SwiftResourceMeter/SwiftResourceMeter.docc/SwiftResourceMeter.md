@@ -1,6 +1,6 @@
-# ``SwiftResourceBudget``
+# ``SwiftResourceMeter``
 
-Declared resource budgets as tested contracts.
+Measure one operation in a fresh process and compare it with a declared resource budget.
 
 ## Overview
 
