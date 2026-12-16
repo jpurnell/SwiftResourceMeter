@@ -56,7 +56,7 @@ extension ProbeRunner {
     ///
     /// The probe must understand `--selftest-allocate <MiB>` (or pass `arguments` for its own spelling) and print one result
     /// line for it, as `meter-selftest` in this package's `Probe/` does with `MeterSelfTest.allocate(mebibytes:)`. The
-    /// delta must land in `[N MiB, N MiB x (1 + tolerance)]`.
+    /// delta must land in `[N MiB - 1 MiB, N MiB x (1 + tolerance)]` (the shortfall is half of N MiB when N is 1).
     ///
     /// - Parameters:
     ///   - mebibytes: the size to allocate, from 1 to 4096 (default 64).

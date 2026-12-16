@@ -300,10 +300,12 @@ extension AllTests {
         /// A measurement whose delta is exactly `delta`.
         static func measured(delta: UInt64) -> ResourceMeasurement { Fixtures.run(baseline: 5_000_000, peak: 5_000_000 + delta) }
 
-        @Test("The band is [N MiB, N MiB + 5%]: the proposal's observed 67,141,632 for 64 MiB is inside it, and the edges are exact")
+        @Test("The band is [N MiB - 1 MiB, N MiB + 5%]: observed deltas on both platforms are inside it, and the edges are exact")
         func band() throws {
-            let lower: UInt64 = 64 * 1_048_576
-            #expect(lower == 67_108_864)
+            let allocation: UInt64 = 64 * 1_048_576
+            let lower: UInt64 = allocation - 1_048_576
+            #expect(allocation == 67_108_864)
+            #expect(lower == 66_060_288)
             try MeterSelfTest.verify(Self.measured(delta: 67_141_632), mebibytes: 64)
             try MeterSelfTest.verify(Self.measured(delta: lower), mebibytes: 64)
             try MeterSelfTest.verify(Self.measured(delta: 70_464_307), mebibytes: 64)
@@ -313,6 +315,21 @@ extension AllTests {
             #expect(throws: MeterError.selfTestOutOfBand(observed: 70_464_308, minimum: lower, maximum: 70_464_307)) {
                 try MeterSelfTest.verify(Self.measured(delta: 70_464_308), mebibytes: 64)
             }
+        }
+
+        @Test("A delta a little under the allocation is accepted: the baseline high-water mark can hold start-up memory freed before the allocation (Linux, 241,664 bytes seen)")
+        func shortfallFromBaselineTransient() throws {
+            #expect(throws: Never.self) { try MeterSelfTest.verify(Self.measured(delta: 67_108_864 - 241_664), mebibytes: 64) }
+            #expect(throws: Never.self) { try MeterSelfTest.verify(Self.measured(delta: 16_777_216 - 241_664), mebibytes: 16) }
+        }
+
+        @Test("The shortfall allowance never reaches zero: for 1 MiB it is half the allocation, so a delta of 0 is still refused")
+        func smallAllocationKeepsAFloor() throws {
+            #expect(throws: Never.self) { try MeterSelfTest.verify(Self.measured(delta: 524_288), mebibytes: 1) }
+            #expect(throws: MeterError.selfTestOutOfBand(observed: 524_287, minimum: 524_288, maximum: 1_101_004)) {
+                try MeterSelfTest.verify(Self.measured(delta: 524_287), mebibytes: 1)
+            }
+            #expect(throws: MeterError.self) { try MeterSelfTest.verify(Self.measured(delta: 0), mebibytes: 1) }
         }
 
         @Test("A meter that forgot the Linux x1024 (reading kilobytes as bytes) is caught: 65,536 is not 64 MiB")

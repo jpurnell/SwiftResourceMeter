@@ -10,7 +10,7 @@ private final class Anchor {}
 private let mebibyte: UInt64 = 1_048_576
 
 /// The self-test band for 64 MiB the design proposal fixes: the allocation, and the allocation plus 5%.
-private let band64 = UInt64(64) * mebibyte ... UInt64(70_464_307)
+private let band64 = (UInt64(64) * mebibyte - mebibyte) ... UInt64(70_464_307)
 
 private func runner() throws -> ProbeRunner {
     ProbeRunner(executable: try ProbeRunner.locate("meter-selftest", anchors: ProbeLocator.anchors(for: Anchor.self)), timeout: .seconds(120))
@@ -22,7 +22,7 @@ private func millisecondsToNanoseconds(_ milliseconds: UInt64) -> UInt64 { milli
 /// whose own peak and threads pollute every in-process reading.
 @Suite("meter-selftest in a fresh process", .serialized)
 struct ProbeTests {
-    @Test("The 64 MiB self-test's delta lands in [67,108,864, 70,464,307] and its line parses back to an equal measurement")
+    @Test("The 64 MiB self-test's delta lands in [66,060,288, 70,464,307] and its line parses back to an equal measurement")
     func selfTestBand() throws {
         let measurement = try runner().run(["--selftest-allocate", "64"])
         let delta = try measurement.delta()

@@ -47,7 +47,7 @@ func selfTest(mebibytes: Int) throws {
 
 It allocates and touches a number of bytes known before any reading, so the meter is checked against a number it did not read. A
 test calls `ProbeRunner.verifyMeter(mebibytes: 64)`, which runs it in a fresh process and requires the delta to land in
-`[64 MiB, 64 MiB + 5%]`. If that fails, nothing the same meter says about your operation can be believed.
+`[64 MiB - 1 MiB, 64 MiB + 5%]` (the 1 MiB allows for start-up memory the baseline high-water mark held and freed). If that fails, nothing the same meter says about your operation can be believed.
 
 ### Why a fresh process
 

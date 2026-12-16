@@ -246,7 +246,7 @@ extension AllTests {
 
     @Suite("ProbeRunner.verifyMeter: the self-test band, through /bin/sh")
     struct VerifyMeterTests {
-        private let band64 = (minimum: UInt64(67_108_864), maximum: UInt64(70_464_307))
+        private let band64 = (minimum: UInt64(66_060_288), maximum: UInt64(70_464_307))
 
         private func verify(delta: UInt64, mebibytes: Int = 64, tolerance: Double = 0.05) -> ProbeError? {
             let runner = ProbeRunner(executable: shell)
@@ -255,14 +255,14 @@ extension AllTests {
             return thrown { try runner.verifyMeter(mebibytes: mebibytes, tolerance: tolerance, arguments: ["-c", script]) }
         }
 
-        @Test("A delta at the allocation, and one at the top of the band, are accepted")
+        @Test("A delta at the bottom of the band, and one at the top of it, are accepted")
         func edgesAccepted() {
             #expect(verify(delta: band64.minimum) == nil)
             #expect(verify(delta: band64.maximum) == nil)
             #expect(verify(delta: 67_141_632) == nil)
         }
 
-        @Test("A delta one byte below the allocation, or one above the band, is selfTestOutOfBand with the numbers")
+        @Test("A delta one byte below the band, or one above it, is selfTestOutOfBand with the numbers")
         func edgesRejected() {
             #expect(verify(delta: band64.minimum - 1) == .selfTestOutOfBand(observed: band64.minimum - 1, minimum: band64.minimum, maximum: band64.maximum))
             #expect(verify(delta: band64.maximum + 1) == .selfTestOutOfBand(observed: band64.maximum + 1, minimum: band64.minimum, maximum: band64.maximum))

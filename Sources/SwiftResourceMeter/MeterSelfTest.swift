@@ -31,10 +31,14 @@ public enum MeterSelfTest {
         return try run.finish(name: "allocate-\(mebibytes)mib", outcome: .ok, extras: ["checksum": String(checksum)])
     }
 
-    /// Checks a self-test's measurement: its `delta` must be at least the allocation and at most the allocation plus `tolerance`.
+    /// Checks a self-test's measurement: its `delta` must be within a small shortfall of the allocation and at most the
+    /// allocation plus `tolerance`.
     ///
-    /// The band is computed in integers from the allocation; the same band adopter 1 measured (67,141,632 at 64 MiB on macOS,
-    /// 67,178,496 on Linux) lies inside `[64 MiB, 64 MiB + 5%]`.
+    /// The shortfall is allowed because a delta is the growth of a *high-water mark*: the baseline mark can include start-up
+    /// memory that was freed before the allocation, so the delta can read a little under the allocation (240 KiB below was
+    /// seen on Linux). The allowance is 1 MiB, or half the allocation if that is smaller, so it is always far below a unit
+    /// or scale error and never lets a delta of zero through. The band is computed in integers; the deltas adopter 1
+    /// measured (67,141,632 at 64 MiB on macOS, 67,178,496 on Linux) lie inside `[64 MiB - 1 MiB, 64 MiB + 5%]`.
     ///
     /// - Parameters:
     ///   - measurement: the line the self-test printed, parsed.
@@ -46,9 +50,11 @@ public enum MeterSelfTest {
     public static func verify(_ measurement: ResourceMeasurement, mebibytes: Int, tolerance: Double = 0.05) throws(MeterError) {
         try requireInRange(mebibytes)
         guard tolerance.isFinite, tolerance >= 0, tolerance <= 1 else { throw .invalidTolerance(tolerance) }
-        let minimum = UInt64(mebibytes * bytesPerMebibyte)
-        let overshoot = UInt64((Double(minimum) * tolerance).rounded(.down))
-        let maximum = minimum + overshoot
+        let allocation = UInt64(mebibytes * bytesPerMebibyte)
+        let shortfall = min(UInt64(bytesPerMebibyte), allocation / 2)
+        let minimum = allocation - shortfall
+        let overshoot = UInt64((Double(allocation) * tolerance).rounded(.down))
+        let maximum = allocation + overshoot
         let observed = try measurement.delta()
         guard observed >= minimum, observed <= maximum else {
             throw .selfTestOutOfBand(observed: observed, minimum: minimum, maximum: maximum)

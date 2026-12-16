@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- The self-test band now allows a shortfall below the allocation (1 MiB, or half the allocation when smaller). Found on Linux:
+  the baseline high-water mark can hold start-up memory freed before the allocation, so a delta read up to 236 KiB under it in
+  about 1 run in 4 (600 runs at 16 and 64 MiB).
+
 ### Added
 - The package scaffold and its plan.
 - Phase A, the dependency-free product `SwiftResourceMeter`: `Meter` (Darwin `ru_maxrss` with a `phys_footprint_peak`
