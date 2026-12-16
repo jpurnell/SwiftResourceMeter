@@ -55,7 +55,7 @@ extension ProbeRunner {
     /// Runs the probe's self-test and checks that the meter read the known allocation.
     ///
     /// The probe must understand `--selftest-allocate <MiB>` (or pass `arguments` for its own spelling) and print one result
-    /// line for it, as `meter-selftest` in this package's `Probe/` does with ``MeterSelfTest/allocate(mebibytes:)``. The
+    /// line for it, as `meter-selftest` in this package's `Probe/` does with `MeterSelfTest.allocate(mebibytes:)`. The
     /// delta must land in `[N MiB, N MiB x (1 + tolerance)]`.
     ///
     /// - Parameters:

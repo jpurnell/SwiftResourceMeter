@@ -20,7 +20,14 @@ checked against a number it did not read.
 Time ceilings are adaptive: a ``RelativeCeiling`` compares the operation with a ``TimeReference`` measured in the same process, so
 load and a slower machine move both.
 
+The second product, `SwiftResourceMeterRunner`, launches a probe in a fresh child process and reads its line; it exists only on
+macOS and Linux and is documented in its own catalogue.
+
 ## Topics
+
+### Articles
+- <doc:DeclaringAResourceBudget>
+- <doc:WritingAProbe>
 
 ### Measuring
 - ``Run``

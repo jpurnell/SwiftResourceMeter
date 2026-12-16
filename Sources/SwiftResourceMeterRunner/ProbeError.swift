@@ -21,7 +21,7 @@ public enum ProbeError: Error, Sendable, Equatable, CustomStringConvertible {
     case noResultLine(output: String)
     /// The child printed more than one result line: a probe measures one operation, in one process.
     case tooManyLines(count: Int)
-    /// A result line longer than ``ResultLine/maximumLength`` bytes; it is not parsed.
+    /// A result line longer than `ResultLine.maximumLength` bytes; it is not parsed.
     case outputTooLarge(length: Int, maximum: Int)
     /// A line that started like a result but did not parse. `reason` is the codec's own error and `line` the offending line.
     case malformed(ResultLineError, line: String)

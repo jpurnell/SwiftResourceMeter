@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "budgets": [
+    {
+      "id": "meter-selftest.allocate-64mib",
+      "proposal": "plans/upcoming/ResourceMeter.md#11-test-strategy",
+      "probe": "Probe",
+      "ceilings": [
+        {"quantity": "delta", "limit": 70464307, "unit": "bytes", "configuration": "release"},
+        {"quantity": "delta", "limit": 70464307, "unit": "bytes", "configuration": "debug"}
+      ]
+    }
+  ]
+}

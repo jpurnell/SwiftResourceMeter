@@ -1,0 +1,15 @@
+{
+  "originHash" : "b3e649c0dfc25ad8f5968c01c405b8f7e688c77c79af2360bb003eb387d6be00",
+  "pins" : [
+    {
+      "identity" : "swift-process-kernel",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpurnell/swift-process-kernel.git",
+      "state" : {
+        "revision" : "ac69f8304541546d1e87d358ed49fe93cf6777cc",
+        "version" : "1.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}
