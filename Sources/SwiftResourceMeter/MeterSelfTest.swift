@@ -5,8 +5,8 @@
 /// the allocation (a test runner, say) has a peak the allocation cannot raise, and the delta then reads near zero. Then
 /// ``verify(_:mebibytes:tolerance:)`` the line it printed.
 public enum MeterSelfTest {
-    /// The smallest and largest allowed allocation, in mebibytes.
-    static let mebibyteRange = 1...4_096
+    /// The smallest and largest allowed allocation, in mebibytes (1 to 4096).
+    public static let mebibyteRange = 1...4_096
 
     private static let bytesPerMebibyte = 1_048_576
     private static let pageSize = 4_096

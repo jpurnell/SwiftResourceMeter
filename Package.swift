@@ -18,9 +18,15 @@ let package = Package(
             name: "SwiftResourceMeter",
             targets: ["SwiftResourceMeter"]
         ),
+        // Launches a probe in a fresh process. Separate so a probe's own executable stays dependency-free.
+        .library(
+            name: "SwiftResourceMeterRunner",
+            targets: ["SwiftResourceMeterRunner"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.3"),
+        .package(url: "https://github.com/jpurnell/swift-process-kernel.git", from: "1.1.0"),
     ],
     targets: [
         .target(
@@ -29,9 +35,25 @@ let package = Package(
                 .enableUpcomingFeature("ApproachableConcurrency"),
             ]
         ),
+        // Compiles to almost nothing off macOS and Linux (only `ProbeRunner.isSupported`, false), and the process kernel is
+        // not even linked there: iOS and visionOS cannot spawn a child.
+        .target(
+            name: "SwiftResourceMeterRunner",
+            dependencies: [
+                "SwiftResourceMeter",
+                .product(name: "ProcessKernel", package: "swift-process-kernel", condition: .when(platforms: [.macOS, .linux])),
+            ],
+            swiftSettings: [
+                .enableUpcomingFeature("ApproachableConcurrency"),
+            ]
+        ),
         .testTarget(
             name: "SwiftResourceMeterTests",
-            dependencies: ["SwiftResourceMeter"],
+            dependencies: [
+                "SwiftResourceMeter",
+                "SwiftResourceMeterRunner",
+                .product(name: "ProcessKernel", package: "swift-process-kernel", condition: .when(platforms: [.macOS, .linux])),
+            ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
             ]
