@@ -81,7 +81,7 @@ public struct Measurement: Sendable, Equatable, Codable {
     /// The adopter's own labelled counters (fuel, document), never content. Written as `x_<key>`.
     public let extras: [String: String]
 
-    /// Creates a measurement from its parts. This does not validate; `Run.finish(name:outcome:extras:)` and
+    /// Creates a measurement from its parts. This does not validate; ``Run/finish(name:outcome:extras:)`` and
     /// ``ResultLine/parse(_:)`` do, and ``delta()`` and ``runDelta()`` report an impossible ordering as an error.
     public init(
         name: String, configuration: BuildConfiguration, os: String, architecture: String, metric: String,
@@ -144,7 +144,7 @@ public struct Measurement: Sendable, Equatable, Codable {
         }
     }
 
-    /// The one result line (`meter=1 ...`), at most ``ResultLine/maximumLength`` bytes for any measurement a `Run` produces.
+    /// The one result line (`meter=1 ...`), at most ``ResultLine/maximumLength`` bytes for any measurement a ``Run`` produces.
     ///
     /// `delta` and `run_delta` are derived from the stored peaks. If the stored numbers are impossible (a peak below its
     /// baseline) the derived key is left out, so the line fails to parse rather than carrying an invented number.

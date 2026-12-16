@@ -24,8 +24,8 @@ public enum MeterError: Error, Sendable, Equatable, CustomStringConvertible {
     case invalidMebibytes(Int, minimum: Int, maximum: Int)
     /// The self-test's delta fell outside the band its known allocation allows.
     case selfTestOutOfBand(observed: UInt64, minimum: UInt64, maximum: UInt64)
-    /// The self-test's allocation could not be made.
-    case allocationFailed(bytes: Int)
+    /// A self-test tolerance that is not a finite number from 0 to 1.
+    case invalidTolerance(Double)
 
     /// A sentence naming the failure and the numbers needed to act on it.
     public var description: String {
@@ -44,7 +44,7 @@ public enum MeterError: Error, Sendable, Equatable, CustomStringConvertible {
             return "\(value) MiB is outside the self-test range of \(minimum) to \(maximum) MiB"
         case .selfTestOutOfBand(let observed, let minimum, let maximum):
             return "the self-test measured \(observed) bytes, outside its known band of \(minimum) to \(maximum) bytes: the meter is not reading correctly"
-        case .allocationFailed(let bytes): return "the self-test could not allocate \(bytes) bytes"
+        case .invalidTolerance(let tolerance): return "the self-test tolerance \(tolerance) is not a finite number from 0 to 1"
         }
     }
 }

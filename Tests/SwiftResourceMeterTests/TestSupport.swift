@@ -1,8 +1,14 @@
 import Foundation
+import Testing
 @testable import SwiftResourceMeter
 
 /// A seeded SplitMix64 generator. Every stochastic test in this package draws from it, never from system randomness,
 /// so a failure reproduces from its seed alone.
+/// The root suite. Everything nests under it so the whole run is serialized: the process-wide CPU and memory readings the
+/// live tests take are only meaningful if no other test is burning CPU in the same process.
+@Suite("SwiftResourceMeter", .serialized)
+struct AllTests {}
+
 struct SeededGenerator: RandomNumberGenerator {
     private var state: UInt64
 

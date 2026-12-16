@@ -63,6 +63,9 @@ public enum ResultLine {
     /// The longest line, in bytes, that is written or read.
     public static let maximumLength = 4096
 
+    /// The longest measurement name or extras value, in bytes.
+    static let maximumTokenLength = 128
+
     static let version = "1"
     static let extraPrefix = "x_"
     static let digitsInMaximum = 20
@@ -104,6 +107,18 @@ public enum ResultLine {
             fields.append("\(extraPrefix)\(key)=\(measurement.extras[key] ?? "")")
         }
         return fields.joined(separator: " ")
+    }
+
+    /// Whether `text` is a non-empty run of printable ASCII (no space) of at most ``maximumTokenLength`` bytes.
+    static func isToken(_ text: String) -> Bool {
+        let bytes = text.utf8
+        guard !bytes.isEmpty, bytes.count <= maximumTokenLength else { return false }
+        return bytes.allSatisfy { printableRange.contains($0) }
+    }
+
+    /// Whether `key` can be an extras key: a token without `=`.
+    static func isExtraKey(_ key: String) -> Bool {
+        isToken(key) && !key.utf8.contains(UInt8(ascii: "="))
     }
 
     // MARK: Reading

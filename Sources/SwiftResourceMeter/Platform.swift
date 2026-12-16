@@ -17,3 +17,30 @@ public enum BuildConfiguration: String, Sendable, Codable, Equatable {
         #endif
     }
 }
+
+/// The operating system and architecture, as the result line labels them.
+enum Platform {
+    static var os: String {
+        #if os(macOS)
+        return "macos"
+        #elseif os(Linux)
+        return "linux"
+        #elseif os(iOS)
+        return "ios"
+        #elseif os(visionOS)
+        return "visionos"
+        #else
+        return "other"
+        #endif
+    }
+
+    static var architecture: String {
+        #if arch(arm64)
+        return "arm64"
+        #elseif arch(x86_64)
+        return "x86_64"
+        #else
+        return "other"
+        #endif
+    }
+}
