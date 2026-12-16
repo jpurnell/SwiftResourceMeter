@@ -7,7 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.0.0] - unreleased, prepared 2026-12-16
+## [1.0.0] - 2026-12-16
 
 ### Fixed
 - The self-test band now allows a shortfall below the allocation (1 MiB, or half the allocation when smaller). Found on Linux:
