@@ -79,10 +79,12 @@ public struct Run: Sendable {
 
     static func begin<C: Clock & Sendable>(clock: C, source: any ReadingSource) throws(MeterError) -> Run
     where C.Duration == Duration, C.Instant: Sendable {
+        // The wall clock starts BEFORE the CPU counter is read and stops AFTER it is read again (see `finish`), so the wall
+        // interval contains the CPU interval and a single-thread run can never report more CPU than wall.
+        let start = clock.now
         guard let baseline = source.primaryPeakBytes(at: .begin) else { throw .readFailed(source: source.metric) }
         guard let raw = source.rawPeakBytes() else { throw .readFailed(source: "ru_maxrss") }
         guard let cpu = source.cpuNanoseconds(at: .begin) else { throw .readFailed(source: "getrusage") }
-        let start = clock.now
         let elapsed: @Sendable () -> Duration = { start.duration(to: clock.now) }
         // `inherited` is information: how far the raw value started above the baseline (the launcher's peak on Linux).
         let inherited = raw > baseline ? raw - baseline : 0
