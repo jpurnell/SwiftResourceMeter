@@ -9,3 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 - The package scaffold and its plan.
+- Phase A, the dependency-free product `SwiftResourceMeter`: `Meter` (Darwin `ru_maxrss` with a `phys_footprint_peak`
+  cross-check; Linux `VmHWM` read with `fopen`/`fgets` with `ru_maxrss` x 1024 as the cross-check), CPU and wall time (the clock is
+  an injectable parameter, default `ContinuousClock`), `Run` (`begin`, `markBuilt`, `finish`), `Measurement`, `Quantity`, `Outcome`,
+  `BuildConfiguration`, the `meter=1` `ResultLine` codec, `Ceiling`, `RelativeCeiling`, `Budget`, `Verdict`, `Finding`,
+  `TimeReference`, `BudgetInventory` (`resource-budget.json`, schemaVersion 1) and `MeterSelfTest`; typed errors `MeterError`,
+  `ResultLineError`, `InventoryError`.
