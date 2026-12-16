@@ -45,7 +45,7 @@ already present:
 import SwiftResourceMeter
 
 func probeWithReference() throws {
-    var run = try Run.begin()
+    let run = try Run.begin()
     let (_, bracket) = TimeReference.bracket { /* the operation */ }   // the reference before and after the operation
     let measured = try run.finish(name: "op", outcome: .ok)
     let complete = try measured.adding(extras: bracket.extras)          // x_ref_before_ns, x_ref_after_ns
@@ -76,7 +76,7 @@ func selfTest(mebibytes: Int) throws {
 
 It allocates and touches a number of bytes known before any reading, so the meter is checked against a number it did not read. A
 test calls `ProbeRunner.verifyMeter(mebibytes: 64)`, which runs it in a fresh process and requires the delta to land in
-`[64 MiB - 1 MiB, 64 MiB + 5%]` (the 1 MiB allows for start-up memory the baseline high-water mark held and freed). If that fails, nothing the same meter says about your operation can be believed.
+`[64 MiB - 1 MiB, 64 MiB + 5%]` (the shortfall of up to 1 MiB, or half the allocation when that is smaller, allows for start-up memory the baseline high-water mark held and freed). If that fails, nothing the same meter says about your operation can be believed.
 
 ### Why a fresh process
 
@@ -100,12 +100,12 @@ in-process.
   report a size of zero. The meter reads it with `fopen` and `fgets`.
 - **A peak is a high-water mark.** It only rises. It says how much memory the operation needed at its worst moment, and nothing about
   whether memory is released afterwards: a leak and a healthy cache look the same in a peak. Do not read a leak verdict into it.
-- **Noise.** Memory repeats to within about one percent between fresh runs; a budget compares the minimum of several.
+- **Noise.** The whole-job `delta` repeated to within about one percent between fresh runs of the adopters' probes (a small `runDelta` varies more in relative terms); a budget compares the minimum of several.
 
 ### Where the probe lives
 
-Put the probe in a nested `Probe/` package of your own, with `.package(name: "SwiftResourceMeter", path: "..")`-style access to
-your library and the dependency on this package. SwiftPM resolves every dependency of a manifest for each consumer, so depending on
+Put the probe in a nested `Probe/` package of your own: a separate `Package.swift` with a path dependency on your library
+and a version dependency on this package (`from: "1.0.0"`). SwiftPM resolves every dependency of a manifest for each consumer, so depending on
 this package from your root manifest makes your consumers resolve `swift-process-kernel` even if you import only the
 dependency-free product. This package's own `Probe/` is the pattern to copy, and `scripts/run-selftest.sh` is how it is run: a
 release step, not part of `swift test`.

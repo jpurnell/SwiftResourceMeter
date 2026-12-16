@@ -7,12 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - unreleased, prepared 2026-12-16
+
 ### Fixed
 - The self-test band now allows a shortfall below the allocation (1 MiB, or half the allocation when smaller). Found on Linux:
   the baseline high-water mark can hold start-up memory freed before the allocation, so a delta read up to 236 KiB under it in
   about 1 run in 4 (600 runs at 16 and 64 MiB).
 
 ### Added
+- A Stability section (README and the DocC landing page): what 1.x keeps (public API, the `meter=1` line, `resource-budget.json`
+  schemaVersion 1) and what it does not promise (the numbers, a leak verdict, cross-platform comparison, regulation or history).
 - `ResourceMeasurement.adding(extras:)`: add extras after `Run.finish` (same validation as `finish`, one shared validator; a key
   already present throws the new `MeterError.duplicateExtraKey`; the line is re-checked against the maximum length).
 - `Run.validate(extras:)`: check extras at a probe's start; and the no-spaces rule for values is now documented on `finish`.
@@ -48,3 +52,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   clock), so the wall interval contains the CPU interval and a single-thread run can never report more CPU time than wall time.
   Found by the fresh-process spin test: with the old order `cpu_ns` exceeded `wall_ns` by a few microseconds in one of three runs.
 - The measurement type is named `ResourceMeasurement` (it collided with Foundation's generic `Measurement`).
+
+[Unreleased]: https://github.com/jpurnell/SwiftResourceMeter/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/jpurnell/SwiftResourceMeter/releases/tag/v1.0.0

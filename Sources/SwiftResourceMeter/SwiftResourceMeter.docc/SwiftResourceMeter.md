@@ -23,6 +23,25 @@ load and a slower machine move both.
 The second product, `SwiftResourceMeterRunner`, launches a probe in a fresh child process and reads its line; it exists only on
 macOS and Linux and is documented in its own catalogue.
 
+## Stability
+
+What 1.x keeps: semantic versioning of the public API of both products; the `meter=1` result line, whose grammar is
+additive-only (keys may be added, existing keys keep their meaning and units; a breaking change is `meter=2`); and
+`resource-budget.json` `schemaVersion` 1 (fields may be added, none removed, and any other version is refused).
+
+What it does not promise:
+- **The numbers.** They depend on the machine, OS, toolchain and build configuration. A budget is a bound chosen after measuring,
+  on the minimum of several fresh runs.
+- **A leak verdict.** A peak is a high-water mark (`ru_maxrss`, `VmHWM`); it cannot say whether memory is released afterwards.
+- **Cross-platform comparability.** Linux `VmHWM` and macOS `ru_maxrss` are not the same counter; do not compare across platforms.
+- **Regulation, attribution, profiling or history.** It measures and compares one operation, nothing else.
+
+| Platform | Status |
+|---|---|
+| macOS 14+ | verified: library, runner and the fresh-process `Probe/` |
+| Linux | verified: library, runner and `Probe/` |
+| iOS 17+, visionOS 1+ | the library only (in-process measuring); the runner is unsupported |
+
 ## Topics
 
 ### Articles
