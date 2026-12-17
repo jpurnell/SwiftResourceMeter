@@ -27,6 +27,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.3"),
         .package(url: "https://github.com/jpurnell/swift-process-kernel.git", from: "1.1.0"),
+        // Tests only: the portfolio's one source of seeded random generators.
+        .package(url: "https://github.com/jpurnell/SwiftDeterminism.git", from: "1.4.0"),
     ],
     targets: [
         .target(
@@ -53,6 +55,7 @@ let package = Package(
                 "SwiftResourceMeter",
                 "SwiftResourceMeterRunner",
                 .product(name: "ProcessKernel", package: "swift-process-kernel", condition: .when(platforms: [.macOS, .linux])),
+                .product(name: "SwiftDeterminism", package: "SwiftDeterminism"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),

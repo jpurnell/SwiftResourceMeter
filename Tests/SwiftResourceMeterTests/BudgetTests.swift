@@ -1,4 +1,5 @@
 import Foundation
+import SwiftDeterminism
 import Testing
 @testable import SwiftResourceMeter
 
@@ -30,7 +31,7 @@ extension AllTests {
 
         @Test("Seeded noisy sets: one quiet run decides, so the median or maximum would have failed what the minimum passes")
         func minimumNotMedianOrMaximum() {
-            var generator = SeededGenerator(seed: 0xB0D6_0001)
+            var generator = SplitMix64(seed: 0xB0D6_0001)
             for trial in 0..<200 {
                 let limit = UInt64.random(in: 100_000...50_000_000, using: &generator)
                 let headroom = UInt64.random(in: 1...1_000, using: &generator)

@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Tests draw their seeded randomness from SwiftDeterminism's `SplitMix64`, not a local copy (a test-only dependency; the
+  library products and their dependencies are unchanged).
+
 ## [1.0.0] - 2026-12-16
 
 ### Fixed

@@ -1,5 +1,5 @@
 {
-  "originHash" : "bfb11e3f77ecece99e26864c438b281524a7a3da59ae0f685ec9da6f48931225",
+  "originHash" : "23e3ef8df26eeea706c258cc94266c07013528c6c6d55788c45e52e12b6c8da7",
   "pins" : [
     {
       "identity" : "swift-docc-plugin",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "ac69f8304541546d1e87d358ed49fe93cf6777cc",
         "version" : "1.1.0"
+      }
+    },
+    {
+      "identity" : "swiftdeterminism",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpurnell/SwiftDeterminism.git",
+      "state" : {
+        "revision" : "7b151bee515c9fbeafb622087eafc124d1d74a98",
+        "version" : "1.4.0"
       }
     }
   ],

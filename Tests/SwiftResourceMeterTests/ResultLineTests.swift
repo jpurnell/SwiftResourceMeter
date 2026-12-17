@@ -1,4 +1,5 @@
 import Foundation
+import SwiftDeterminism
 import Testing
 @testable import SwiftResourceMeter
 
@@ -47,7 +48,7 @@ extension AllTests {
 
         @Test("Round trip: 500 seeded random measurements parse back equal, as a line and as JSON")
         func roundTrip() throws {
-            var generator = SeededGenerator(seed: 0x5EED_0001)
+            var generator = SplitMix64(seed: 0x5EED_0001)
             for index in 0..<500 {
                 let measurement = Fixtures.randomMeasurement(&generator)
                 let line = measurement.line
@@ -141,7 +142,7 @@ extension AllTests {
 
         @Test("Seeded fuzz: 6000 mutated and random lines either throw ResultLineError or parse to a value that round-trips")
         func fuzz() {
-            var generator = SeededGenerator(seed: 0xF022_0001)
+            var generator = SplitMix64(seed: 0xF022_0001)
             let junk: [Character] = [" ", "=", "\n", "\r", "\t", "\u{0}", "\u{E9}", "\u{1F600}", "9", "x", "_", "-", "+", "\u{202E}", "0"]
             var parsed = 0
             var rejected = 0
